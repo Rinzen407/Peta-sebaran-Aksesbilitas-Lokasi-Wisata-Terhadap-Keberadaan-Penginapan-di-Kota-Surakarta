@@ -705,6 +705,18 @@ add("Penginapan belum teridentifikasi","hotel",-7.5583,110.7876);
 const colors = { wisata: "#e74c3c", hotel: "#2878d0", stasiun: "#159b68" };
 const icons  = { wisata: "🏛", hotel: "🏨", stasiun: "🚉" };
 
+// Simbol dari hasil ekspor qgis2web (folder markers/ di samping file ini)
+const markerIcons = {
+  hotel: L.icon({
+    iconUrl: "markers/hotel_surakarta_103.svg",
+    iconSize: [19, 19]
+  }),
+  stasiun: L.icon({
+    iconUrl: "markers/stasiun_kota_surakarta_102.svg",
+    iconSize: [19, 19]
+  })
+};
+
 let markers = [];
 let routeLayer = null;
 let currentRoutes = [];
@@ -714,14 +726,25 @@ function showPlaces(filter = "all") {
   markers = [];
 
   places.filter(p => filter === "all" || p.category === filter).forEach(p => {
-    const marker = L.circleMarker([p.lat, p.lng], {
-      pane: "panePoi",
-      radius: 8,
-      color: "#ffffff",
-      fillColor: colors[p.category],
-      fillOpacity: 0.95,
-      weight: 2
-    }).addTo(map);
+    let marker;
+
+    if (markerIcons[p.category]) {
+      // Hotel & stasiun: pakai simbol SVG dari index lama (folder markers/)
+      marker = L.marker([p.lat, p.lng], {
+        pane: "panePoi",
+        icon: markerIcons[p.category]
+      }).addTo(map);
+    } else {
+      // Wisata: tetap titik berwarna
+      marker = L.circleMarker([p.lat, p.lng], {
+        pane: "panePoi",
+        radius: 8,
+        color: "#ffffff",
+        fillColor: colors[p.category],
+        fillOpacity: 0.95,
+        weight: 2
+      }).addTo(map);
+    }
 
     marker.bindPopup(`
       <b>${p.name}</b><br>
