@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solo Explore - Peta Wisata Surakarta</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: Arial, sans-serif;
+  color: #202124;
+}
+
+.app {
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  background: #fff;
+}
+
+.topbar {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 22px;
+  background: white;
+  box-shadow: 0 2px 8px #00000018;
+  position: relative;
+  z-index: 1000;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 190px;
+}
+
+.brand-icon {
+  font-size: 25px;
+}
+
+.brand strong {
+  display: block;
+  font-size: 17px;
+}
+
+.brand small {
+  display: block;
+  color: #777;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.search-wrap {
+  display: flex;
+  align-items: center;
+  background: #f1f3f4;
+  border-radius: 9px;
+  height: 43px;
+  padding: 0 10px;
+  flex: 1;
+  max-width: 600px;
+}
+
+.search-wrap span {
+  font-size: 23px;
+  color: #666;
+  padding: 0 7px;
+}
+
+.search-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+}
+
+.search-wrap button,
+#route-button {
+  background: #1a73e8;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 17px;
+  cursor: pointer;
+}
+
+.top-button {
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 8px;
+  padding: 11px 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.category-bar {
+  position: absolute;
+  top: 82px;
+  left: 20px;
+  z-index: 900;
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.category {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  padding: 9px 15px;
+  cursor: pointer;
+  box-shadow: 0 2px 5px #0002;
+}
+
+.category.active {
+  background: #e8f0fe;
+  border-color: #8ab4f8;
+  color: #174ea6;
+}
+
+#map {
+  height: calc(100vh - 70px);
+  width: 100%;
+  z-index: 1;
+}
+
+.map-controls {
+  position: absolute;
+  right: 18px;
+  bottom: 30px;
+  display: flex;
+  gap: 7px;
+  z-index: 500;
+}
+
+.map-control {
+  border: 0;
+  background: white;
+  border-radius: 8px;
+  padding: 12px 15px;
+  box-shadow: 0 2px 8px #0003;
+  cursor: pointer;
+}
+
+.map-control.active {
+  background: #e8f0fe;
+  color: #174ea6;
+}
+
+#location-button {
+  font-size: 20px;
+}
+
+.route-panel {
+  position: absolute;
+  top: 140px;
+  left: 20px;
+  width: 320px;
+  padding: 16px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #0003;
+  z-index: 1000;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.panel-heading button,
+.close-place {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.route-panel input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  margin: 8px 0;
+  outline: none;
+}
+
+.route-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#swap-button {
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  background: white;
+  padding: 8px 13px;
+  cursor: pointer;
+}
+
+#route-button {
+  flex: 1;
+}
+
+#route-results {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.route-option {
+  border-top: 1px solid #eee;
+  padding: 9px 2px;
+}
+
+.route-option button {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: white;
+  padding: 6px 9px;
+  cursor: pointer;
+}
+
+.place-card {
+  position: absolute;
+  bottom: 25px;
+  left: 20px;
+  width: 320px;
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #0003;
+  z-index: 1000;
+}
+
+.close-place {
+  float: right;
+}
+
+#place-info h3 {
+  margin: 5px 25px 8px 0;
+  font-size: 17px;
+}
+
+#place-info p {
+  color: #666;
+  font-size: 13px;
+  margin: 5px 0;
+}
+
+.place-category {
+  display: inline-block;
+  background: #f1f3f4;
+  padding: 5px 9px;
+  border-radius: 15px;
+  font-size: 11px;
+}
+
+.hidden {
+  display: none;
+}
+
+.map-credit {
+  position: absolute;
+  bottom: 5px;
+  left: 8px;
+  background: #ffffffcc;
+  padding: 3px 6px;
+  font-size: 10px;
+  z-index: 400;
+}
+
+@media (max-width: 650px) {
+  .topbar {
+    height: auto;
+    min-height: 65px;
+    padding: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .brand {
+    min-width: 100%;
+  }
+
+  .search-wrap {
+    max-width: none;
+    flex: 1;
+  }
+
+  .top-button {
+    padding: 10px;
+  }
+
+  #map {
+    height: calc(100vh - 115px);
+  }
+
+  .category-bar {
+    top: 125px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .category {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .route-panel,
+  .place-card {
+    left: 10px;
+    width: calc(100% - 20px);
+  }
+
+  .route-panel {
+    top: 180px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon">📍</span>
+    <div>
+      <strong>Solo Explore</strong>
+      <small>Jelajahi Kota Surakarta</small>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <span>⌕</span>
+    <input id="search" list="place-options"
+      placeholder="Cari wisata, hotel, atau stasiun...">
+    <datalist id="place-options"></datalist>
+    <button id="search-button">Cari</button>
+  </div>
+
+  <button id="route-toggle" class="top-button">
+    ↗ Petunjuk arah
+  </button>
+</header>
+
+<div class="category-bar">
+  <button class="category active" data-filter="all">Semua</button>
+  <button class="category" data-filter="wisata">🏛 Wisata</button>
+  <button class="category" data-filter="hotel">🏨 Penginapan</button>
+  <button class="category" data-filter="stasiun">🚉 Stasiun</button>
+</div>
+
+<main id="map"></main>
+
+<div class="map-controls">
+  <button id="standard-button" class="map-control active">Peta</button>
+  <button id="satellite-button" class="map-control">Satelit</button>
+  <button id="location-button" class="map-control">◎</button>
+</div>
+
+<section id="route-panel" class="route-panel hidden">
+  <div class="panel-heading">
+    <strong>Petunjuk arah</strong>
+    <button id="close-route">✕</button>
+  </div>
+
+  <input id="origin" list="place-options" placeholder="Pilih lokasi awal">
+  <input id="destination" list="place-options" placeholder="Pilih lokasi tujuan">
+
+  <div class="route-actions">
+    <button id="swap-button">⇅</button>
+    <button id="route-button">Cari rute</button>
+  </div>
+
+  <div id="route-results"></div>
+</section>
+
+<div id="place-card" class="place-card hidden">
+  <button id="close-place" class="close-place">✕</button>
+  <div id="place-info"></div>
+</div>
+
+<div class="map-credit">Solo Explore · Kota Surakarta</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// =========================
+// PETA
+// =========================
+
+const map = L.map("map").setView([-7.5665, 110.825], 13);
+
+const standard = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+  {
+    attribution: "Tiles &copy; Esri",
+    maxZoom: 19,
+    zIndex: 1
+  }
+);
+
+const satellite = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+    attribution: "Tiles &copy; Esri",
+    maxZoom: 20,
+    zIndex: 1
+  }
+);
+
+const places = [];
+
+function add(name, category, lat, lng, detail = "") {
+  places.push({ name, category, lat, lng, detail });
+}
+
+add("Keraton Kasunanan Surakarta","wisata",-7.577743,110.827910,"Sejarah dan budaya · Pasar Kliwon");
+add("Pura Mangkunegaran","wisata",-7.566785,110.822925,"Sejarah dan budaya · Banjarsari");
+add("Astana Oetara","wisata",-7.547307,110.823785,"Sejarah dan budaya · Banjarsari");
+add("Benteng Vastenburg","wisata",-7.572113,110.831237,"Sejarah dan budaya · Pasar Kliwon");
+add("Masjid Agung Keraton Surakarta","wisata",-7.574403,110.826594,"Sejarah dan budaya · Pasar Kliwon");
+add("Museum Radya Pustaka","wisata",-7.568643,110.814418,"Museum · Laweyan");
+add("Museum Keris Nusantara","wisata",-7.569192,110.810992,"Museum · Laweyan");
+add("Tumurun Museum","wisata",-7.570432,110.816413,"Museum · Laweyan");
+add("Tahir Solo Museum","wisata",-7.556094,110.849558,"Museum · Jebres");
+add("Kampung Batik Kauman","wisata",-7.573394,110.826309,"Kampung wisata · Pasar Kliwon");
+add("Kampung Batik Laweyan","wisata",-7.570074,110.797800,"Kampung wisata · Laweyan");
+add("Pasar Klewer","wisata",-7.575511,110.826867,"Pasar dan belanja · Pasar Kliwon");
+add("Pasar Triwindu","wisata",-7.569176,110.822538,"Pasar dan belanja · Banjarsari");
+add("Pasar Gede Hardjonagoro","wisata",-7.569377,110.831556,"Pasar dan belanja · Jebres");
+add("Taman Sriwedari","wisata",-7.568565,110.812995,"Taman dan rekreasi · Laweyan");
+add("Taman Balekambang","wisata",-7.553540,110.809988,"Taman dan rekreasi · Banjarsari");
+add("Solo Safari","wisata",-7.564355,110.858662,"Taman dan rekreasi · Jebres");
+
+add("Stasiun Kereta Api Solobalapan","stasiun",-7.556627494,110.821337715);
+add("Stasiun Kereta Api Solokota","stasiun",-7.575579697,110.836433576);
+add("Stasiun Kereta Api Purwosari","stasiun",-7.561561405,110.796386234);
+add("Stasiun Kereta Api Solojebres","stasiun",-7.562270304,110.839872832);
+
+add("Alila Solo","hotel",-7.5583,110.7876);
+add("The Royal Surakarta Heritage","hotel",-7.5694,110.8286);
+add("Swiss-Belhotel Solo","hotel",-7.5539,110.8223);
+add("Solo Paragon Hotel & Residences","hotel",-7.5617,110.8115);
+add("The Sunan Hotel Solo","hotel",-7.5562,110.7925);
+add("Novotel Solo","hotel",-7.5631,110.8194);
+add("Mahalaya The Legacy Hotel","hotel",-7.5668,110.8012);
+add("Aston Solo Hotel","hotel",-7.5645,110.7972);
+add("Kusuma Sahid Prince Hotel","hotel",-7.5667,110.8267);
+add("Moxy Solo","hotel",-7.5602,110.8164);
+add("ibis Styles Solo","hotel",-7.5628,110.8192);
+add("Favehotel Manahan Solo","hotel",-7.5552,110.8041);
+add("Amarelo Hotel Solo","hotel",-7.5746,110.8231);
+add("Hotel Dana Solo","hotel",-7.5671,110.8124);
+add("Lampion Hotel Solo","hotel",-7.5732,110.8119);
+add("Grand Orchid Hotel Solo","hotel",-7.5661,110.8202);
+add("Hotel Agas Internasional","hotel",-7.5574,110.8035);
+add("FIM by Zigna","hotel",-7.5649,110.8202);
+add("Loji Hotel","hotel",-7.5587,110.8219);
+add("Sans Hotel City Inn Solo","hotel",-7.5721,110.8252);
+add("Monoloog Hotel Solo","hotel",-7.5614,110.8179);
+add("Hotel Grand Kota","hotel",-7.5750,110.8210);
+add("Sanashtri Hotel Solo","hotel",-7.5518,110.8152);
+add("Hotel O Manahan Solo","hotel",-7.5540,110.7960);
+add("Hotel Griya Surya Solo","hotel",-7.5812,110.8235);
+add("Pop! Hotel Solo","hotel",-7.5641,110.7938);
+add("Grand Amira Hotel","hotel",-7.5816,110.8248);
+add("Hotel Diamond Surakarta","hotel",-7.5664,110.8035);
+add("Zest Hotel Parangraja Solo","hotel",-7.5561,110.8034);
+add("Istana Griya 2 Hotel Solo","hotel",-7.5682,110.8248);
+add("Petit Boutique Hotel Solo","hotel",-7.5719,110.8305);
+add("Hotel Graha Indah Baru","hotel",-7.5511,110.8180);
+add("Hotel Indah Jaya Solo","hotel",-7.5640,110.8172);
+add("Penginapan belum teridentifikasi","hotel",-7.5583,110.7876);
+
+const colors = {
+  wisata: "#e74c3c",
+  hotel: "#2878d0",
+  stasiun: "#159b68"
+};
+
+const icons = {
+  wisata: "🏛",
+  hotel: "🏨",
+  stasiun: "🚉"
+};
+
+let markers = [];
+let routeLayer = null;
+let currentRoutes = [];
+
+function showPlaces(filter = "all") {
+  markers.forEach(marker => map.removeLayer(marker));
+  markers = [];
+
+  places.filter(p =>
+    filter === "all" || p.category === filter
+  ).forEach(p => {
+    const marker = L.circleMarker([p.lat, p.lng], {
+      radius: 8,
+      color: colors[p.category],
+      fillColor: colors[p.category],
+      fillOpacity: 0.95,
+      weight: 2
+    }).addTo(map);
+
+    marker.bindPopup(`
+      <b>${p.name}</b><br>
+      ${p.detail || "Lokasi " + p.category}
+    `);
+
+    marker.on("click", () => {
+      document.getElementById("place-card").classList.remove("hidden");
+
+      document.getElementById("place-info").innerHTML = `
+        <span class="place-category">
+          ${icons[p.category]} ${p.category.toUpperCase()}
+        </span>
+        <h3>${p.name}</h3>
+        <p>${p.detail || "Informasi tambahan belum tersedia."}</p>
+        <p>Koordinat: ${p.lat}, ${p.lng}</p>
+        <button id="use-as-origin">Jadikan titik awal</button>
+        <button id="use-as-destination">Jadikan tujuan</button>
+      `;
+
+      document.getElementById("use-as-origin").onclick = () => {
+        document.getElementById("origin").value = p.name;
+        document.getElementById("route-panel").classList.remove("hidden");
+        document.getElementById("place-card").classList.add("hidden");
+      };
+
+      document.getElementById("use-as-destination").onclick = () => {
+        document.getElementById("destination").value = p.name;
+        document.getElementById("route-panel").classList.remove("hidden");
+        document.getElementById("place-card").classList.add("hidden");
+      };
+    });
+
+    markers.push(marker);
+  });
+}
+
+const datalist = document.getElementById("place-options");
+
+places.forEach(p => {
+  const option = document.createElement("option");
+  option.value = p.name;
+  datalist.appendChild(option);
+});
+
+function searchPlace() {
+  const keyword = document.getElementById("search").value.trim().toLowerCase();
+
+  const place = places.find(p =>
+    p.name.toLowerCase() === keyword
+  );
+
+  if (!place) {
+    alert("Lokasi tidak ditemukan. Coba gunakan nama lengkap tempat.");
+    return;
+  }
+
+  // Jika lokasi sedang tersembunyi oleh filter, tampilkan kembali
+  document.querySelectorAll(".category").forEach(b => b.classList.remove("active"));
+  document.querySelector('[data-filter="all"]').classList.add("active");
+  showPlaces("all");
+
+  map.setView([place.lat, place.lng], 17);
+
+  const marker = markers.find(m => {
+    const pos = m.getLatLng();
+    return pos.lat === place.lat && pos.lng === place.lng;
+  });
+
+  if (marker) marker.openPopup();
+}
+
+document.getElementById("search-button").onclick = searchPlace;
+
+document.getElementById("search").addEventListener("keydown", e => {
+  if (e.key === "Enter") searchPlace();
+});
+
+document.querySelectorAll(".category").forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll(".category").forEach(b =>
+      b.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    showPlaces(button.dataset.filter);
+  };
+});
+
+document.getElementById("standard-button").onclick = () => {
+  map.removeLayer(satellite);
+  standard.addTo(map);
+
+  document.getElementById("standard-button").classList.add("active");
+  document.getElementById("satellite-button").classList.remove("active");
+};
+
+document.getElementById("satellite-button").onclick = () => {
+  map.removeLayer(standard);
+  satellite.addTo(map);
+
+  document.getElementById("satellite-button").classList.add("active");
+  document.getElementById("standard-button").classList.remove("active");
+};
+
+let userMarker = null;
+
+document.getElementById("location-button").onclick = () => {
+  map.locate({ setView: true, maxZoom: 17 });
+};
+
+map.on("locationfound", e => {
+  if (userMarker) map.removeLayer(userMarker);
+
+  userMarker = L.marker(e.latlng).addTo(map)
+    .bindPopup("Lokasi Anda")
+    .openPopup();
+});
+
+map.on("locationerror", () => {
+  alert("Lokasi tidak dapat ditemukan. Periksa izin lokasi browser.");
+});
+
+document.getElementById("route-toggle").onclick = () => {
+  document.getElementById("route-panel").classList.toggle("hidden");
+};
+
+document.getElementById("close-route").onclick = () => {
+  document.getElementById("route-panel").classList.add("hidden");
+};
+
+document.getElementById("close-place").onclick = () => {
+  document.getElementById("place-card").classList.add("hidden");
+};
+
+document.getElementById("swap-button").onclick = () => {
+  const origin = document.getElementById("origin");
+  const destination = document.getElementById("destination");
+
+  const temp = origin.value;
+  origin.value = destination.value;
+  destination.value = temp;
+};
+
+document.getElementById("route-button").onclick = async () => {
+  const origin = document.getElementById("origin").value.trim().toLowerCase();
+  const destination = document.getElementById("destination").value.trim().toLowerCase();
+
+  const result = document.getElementById("route-results");
+
+  const start = places.find(p => p.name.toLowerCase() === origin);
+  const end = places.find(p => p.name.toLowerCase() === destination);
+
+  if (!start || !end) {
+    result.textContent = "Pilih titik awal dan tujuan dari lokasi yang tersedia.";
+    return;
+  }
+
+  if (start === end) {
+    result.textContent = "Titik awal dan tujuan tidak boleh sama.";
+    return;
+  }
+
+  result.textContent = "Sedang mencari rute...";
+
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson&alternatives=3`;
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!data.routes || !data.routes.length) {
+      result.textContent = "Rute tidak ditemukan.";
+      return;
+    }
+
+    currentRoutes = data.routes;
+
+    function drawRoute(index) {
+      if (routeLayer) map.removeLayer(routeLayer);
+
+      routeLayer = L.geoJSON(currentRoutes[index].geometry, {
+        style: {
+          color: "#1a73e8",
+          weight: 6,
+          opacity: 0.85
+        }
+      }).addTo(map);
+
+      map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
+    }
+
+    drawRoute(0);
+
+    result.innerHTML = currentRoutes.map((r, i) => `
+      <div class="route-option">
+        <strong>Rute ${i + 1}</strong>
+        <p>${(r.distance / 1000).toFixed(2)} km · ${Math.round(r.duration / 60)} menit</p>
+        <button data-route="${i}">Lihat rute</button>
+      </div>
+    `).join("");
+
+    result.querySelectorAll("[data-route]").forEach(button => {
+      button.onclick = () => drawRoute(Number(button.dataset.route));
+    });
+
+  } catch (error) {
+    result.textContent = "Gagal mengambil rute. Periksa koneksi internet.";
+    console.error(error);
+  }
+};
+
+showPlaces();
+
+console.log("Total lokasi:", places.length);
+console.log("Wisata:", places.filter(p => p.category === "wisata").length);
+console.log("Penginapan:", places.filter(p => p.category === "hotel").length);
+console.log("Stasiun:", places.filter(p => p.category === "stasiun").length);
+
+</script>
+</body>
+</html>
