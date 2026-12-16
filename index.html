@@ -8,9 +8,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html, body {
   margin: 0;
@@ -40,28 +38,10 @@ html, body {
   z-index: 1000;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 190px;
-}
-
-.brand-icon {
-  font-size: 25px;
-}
-
-.brand strong {
-  display: block;
-  font-size: 17px;
-}
-
-.brand small {
-  display: block;
-  color: #777;
-  font-size: 11px;
-  margin-top: 3px;
-}
+.brand { display: flex; align-items: center; gap: 9px; min-width: 190px; }
+.brand-icon { font-size: 25px; }
+.brand strong { display: block; font-size: 17px; }
+.brand small { display: block; color: #777; font-size: 11px; margin-top: 3px; }
 
 .search-wrap {
   display: flex;
@@ -73,13 +53,7 @@ html, body {
   flex: 1;
   max-width: 600px;
 }
-
-.search-wrap span {
-  font-size: 23px;
-  color: #666;
-  padding: 0 7px;
-}
-
+.search-wrap span { font-size: 23px; color: #666; padding: 0 7px; }
 .search-wrap input {
   flex: 1;
   min-width: 0;
@@ -126,18 +100,9 @@ html, body {
   cursor: pointer;
   box-shadow: 0 2px 5px #0002;
 }
+.category.active { background: #e8f0fe; border-color: #8ab4f8; color: #174ea6; }
 
-.category.active {
-  background: #e8f0fe;
-  border-color: #8ab4f8;
-  color: #174ea6;
-}
-
-#map {
-  height: calc(100vh - 70px);
-  width: 100%;
-  z-index: 1;
-}
+#map { height: calc(100vh - 70px); width: 100%; z-index: 1; }
 
 .map-controls {
   position: absolute;
@@ -147,7 +112,6 @@ html, body {
   gap: 7px;
   z-index: 500;
 }
-
 .map-control {
   border: 0;
   background: white;
@@ -156,15 +120,65 @@ html, body {
   box-shadow: 0 2px 8px #0003;
   cursor: pointer;
 }
+.map-control.active { background: #e8f0fe; color: #174ea6; }
+#location-button { font-size: 20px; }
 
-.map-control.active {
-  background: #e8f0fe;
-  color: #174ea6;
+/* ===== PANEL LAYER & LEGENDA ===== */
+.layer-panel {
+  position: absolute;
+  top: 82px;
+  right: 18px;
+  width: 250px;
+  max-height: calc(100vh - 190px);
+  overflow-y: auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #0003;
+  z-index: 950;
+  font-size: 13px;
+}
+.layer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  background: white;
+  border-radius: 12px;
+}
+.layer-body { padding: 0 14px 12px; }
+.layer-body.collapsed { display: none; }
+.layer-group { border-top: 1px solid #eee; padding: 9px 0 4px; }
+.layer-group label { display: flex; align-items: center; gap: 7px; cursor: pointer; font-weight: bold; }
+.legend-row { display: flex; align-items: center; gap: 8px; margin: 5px 0 0 22px; font-size: 12px; color: #444; }
+.sw { display: inline-block; width: 22px; height: 12px; border: 1px solid #0004; flex: none; }
+.sw-line { height: 0; border: 0; border-top: 3px solid; }
+.data-warning {
+  background: #fff4e5;
+  border: 1px solid #f5c27a;
+  color: #7a4a00;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
-#location-button {
-  font-size: 20px;
+.kel-label {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #1f1f1f;
+  font-size: 10px;
+  font-weight: bold;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+  padding: 0;
 }
+.kel-label::before { display: none; }
+.hide-kel-labels .kel-label { display: none; }
 
 .route-panel {
   position: absolute;
@@ -177,21 +191,8 @@ html, body {
   box-shadow: 0 3px 15px #0003;
   z-index: 1000;
 }
-
-.panel-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.panel-heading button,
-.close-place {
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-size: 18px;
-}
+.panel-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.panel-heading button, .close-place { border: none; background: transparent; cursor: pointer; font-size: 18px; }
 
 .route-panel input {
   display: block;
@@ -202,43 +203,12 @@ html, body {
   margin: 8px 0;
   outline: none;
 }
-
-.route-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-#swap-button {
-  border: 1px solid #ddd;
-  border-radius: 7px;
-  background: white;
-  padding: 8px 13px;
-  cursor: pointer;
-}
-
-#route-button {
-  flex: 1;
-}
-
-#route-results {
-  margin-top: 12px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.route-option {
-  border-top: 1px solid #eee;
-  padding: 9px 2px;
-}
-
-.route-option button {
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: white;
-  padding: 6px 9px;
-  cursor: pointer;
-}
+.route-actions { display: flex; gap: 8px; margin-top: 10px; }
+#swap-button { border: 1px solid #ddd; border-radius: 7px; background: white; padding: 8px 13px; cursor: pointer; }
+#route-button { flex: 1; }
+#route-results { margin-top: 12px; font-size: 13px; line-height: 1.5; }
+.route-option { border-top: 1px solid #eee; padding: 9px 2px; }
+.route-option button { border: 1px solid #ddd; border-radius: 6px; background: white; padding: 6px 9px; cursor: pointer; }
 
 .place-card {
   position: absolute;
@@ -251,33 +221,12 @@ html, body {
   box-shadow: 0 3px 15px #0003;
   z-index: 1000;
 }
+.close-place { float: right; }
+#place-info h3 { margin: 5px 25px 8px 0; font-size: 17px; }
+#place-info p { color: #666; font-size: 13px; margin: 5px 0; }
+.place-category { display: inline-block; background: #f1f3f4; padding: 5px 9px; border-radius: 15px; font-size: 11px; }
 
-.close-place {
-  float: right;
-}
-
-#place-info h3 {
-  margin: 5px 25px 8px 0;
-  font-size: 17px;
-}
-
-#place-info p {
-  color: #666;
-  font-size: 13px;
-  margin: 5px 0;
-}
-
-.place-category {
-  display: inline-block;
-  background: #f1f3f4;
-  padding: 5px 9px;
-  border-radius: 15px;
-  font-size: 11px;
-}
-
-.hidden {
-  display: none;
-}
+.hidden { display: none; }
 
 .map-credit {
   position: absolute;
@@ -290,51 +239,16 @@ html, body {
 }
 
 @media (max-width: 650px) {
-  .topbar {
-    height: auto;
-    min-height: 65px;
-    padding: 10px;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .brand {
-    min-width: 100%;
-  }
-
-  .search-wrap {
-    max-width: none;
-    flex: 1;
-  }
-
-  .top-button {
-    padding: 10px;
-  }
-
-  #map {
-    height: calc(100vh - 115px);
-  }
-
-  .category-bar {
-    top: 125px;
-    left: 10px;
-    right: 10px;
-  }
-
-  .category {
-    padding: 8px 11px;
-    font-size: 12px;
-  }
-
-  .route-panel,
-  .place-card {
-    left: 10px;
-    width: calc(100% - 20px);
-  }
-
-  .route-panel {
-    top: 180px;
-  }
+  .topbar { height: auto; min-height: 65px; padding: 10px; flex-wrap: wrap; gap: 8px; }
+  .brand { min-width: 100%; }
+  .search-wrap { max-width: none; flex: 1; }
+  .top-button { padding: 10px; }
+  #map { height: calc(100vh - 115px); }
+  .category-bar { top: 125px; left: 10px; right: 10px; }
+  .category { padding: 8px 11px; font-size: 12px; }
+  .route-panel, .place-card { left: 10px; width: calc(100% - 20px); }
+  .route-panel { top: 180px; }
+  .layer-panel { top: auto; bottom: 85px; right: 10px; width: 220px; max-height: 45vh; }
 }
 </style>
 </head>
@@ -354,15 +268,12 @@ html, body {
 
   <div class="search-wrap">
     <span>⌕</span>
-    <input id="search" list="place-options"
-      placeholder="Cari wisata, hotel, atau stasiun...">
+    <input id="search" list="place-options" placeholder="Cari wisata, hotel, atau stasiun...">
     <datalist id="place-options"></datalist>
     <button id="search-button">Cari</button>
   </div>
 
-  <button id="route-toggle" class="top-button">
-    ↗ Petunjuk arah
-  </button>
+  <button id="route-toggle" class="top-button">↗ Petunjuk arah</button>
 </header>
 
 <div class="category-bar">
@@ -373,6 +284,42 @@ html, body {
 </div>
 
 <main id="map"></main>
+
+<!-- PANEL LAYER & LEGENDA -->
+<aside class="layer-panel" id="layer-panel">
+  <div class="layer-head" id="layer-head">
+    <span>🗂 Layer &amp; Legenda</span>
+    <span id="layer-arrow">▾</span>
+  </div>
+  <div class="layer-body" id="layer-body">
+    <div id="data-warning" class="data-warning hidden"></div>
+
+    <div class="layer-group">
+      <label><input type="checkbox" id="chk-service" checked> Service area stasiun</label>
+      <div id="legend-service"></div>
+      <div class="legend-row" style="color:#777">Jarak dari stasiun (meter)</div>
+    </div>
+
+    <div class="layer-group">
+      <label><input type="checkbox" id="chk-roads" checked> Jaringan jalan</label>
+      <div class="legend-row"><span class="sw sw-line" style="border-color:#ff0000"></span>Jalan Arteri</div>
+      <div class="legend-row"><span class="sw sw-line" style="border-color:#ff8000"></span>Jalan Kolektor</div>
+      <div class="legend-row"><span class="sw sw-line" style="border-color:#e6c200"></span>Jalan Lokal</div>
+      <div class="legend-row"><span class="sw sw-line" style="border-color:#828282"></span>Jalan Lain</div>
+      <div class="legend-row"><span class="sw sw-line" style="border-color:#262626"></span>Jalan Setapak</div>
+    </div>
+
+    <div class="layer-group">
+      <label><input type="checkbox" id="chk-rail" checked> Jalur rel kereta api</label>
+      <div class="legend-row"><span class="sw sw-line" style="border-color:#000;border-top-style:dashed"></span>Rel kereta api</div>
+    </div>
+
+    <div class="layer-group">
+      <label><input type="checkbox" id="chk-admin" checked> Batas kelurahan</label>
+      <div class="legend-row"><span class="sw" style="background:transparent;border:2px solid #333"></span>Batas wilayah kelurahan</div>
+    </div>
+  </div>
+</aside>
 
 <div class="map-controls">
   <button id="standard-button" class="map-control active">Peta</button>
@@ -408,6 +355,16 @@ html, body {
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
+<!-- ========== DATA SPASIAL (dari hasil ekspor qgis2web, folder data/) ========== -->
+<!-- Batas administrasi kelurahan -->
+<script src="data/Administrasikelurahankotasurakarta_1.js"></script>
+<!-- Jaringan jalan -->
+<script src="data/jalan_kota_surakarta_2.js"></script>
+<!-- Jalur rel kereta api -->
+<script src="data/jalur_rel_keretaapi_3.js"></script>
+<!-- Service area (cost_level 500-2000) -->
+<script src="data/servicefromlayerSt_4.js"></script>
+
 <script>
 // =========================
 // PETA
@@ -417,22 +374,222 @@ const map = L.map("map").setView([-7.5665, 110.825], 13);
 
 const standard = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-  {
-    attribution: "Tiles &copy; Esri",
-    maxZoom: 19,
-    zIndex: 1
-  }
+  { attribution: "Tiles &copy; Esri", maxZoom: 19, zIndex: 1 }
 );
 
 const satellite = L.tileLayer(
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  {
-    attribution: "Tiles &copy; Esri",
-    maxZoom: 20,
-    zIndex: 1
-  }
+  { attribution: "Tiles &copy; Esri", maxZoom: 20, zIndex: 1 }
 );
 
+// Peta dasar default (sebelumnya tidak ditambahkan ke peta)
+standard.addTo(map);
+
+// =========================
+// PANE (URUTAN TUMPUKAN LAYER)
+// =========================
+function makePane(name, z) {
+  map.createPane(name);
+  map.getPane(name).style.zIndex = z;
+}
+
+makePane("paneService", 410);   // service area (paling bawah)
+makePane("paneAdmin",   420);   // batas kelurahan
+makePane("paneRoads",   430);   // jaringan jalan
+makePane("paneRail",    435);   // rel kereta api
+makePane("panePoi",     650);   // titik wisata/hotel/stasiun (paling atas)
+
+const missingLayers = [];
+
+function hasData(varName, label) {
+  if (typeof window[varName] === "undefined") {
+    missingLayers.push(label);
+    return false;
+  }
+  return true;
+}
+
+function popupTable(rows) {
+  return "<table>" + rows.map(r =>
+    `<tr><td style="padding:2px 8px 2px 0;color:#666">${r[0]}</td><td><b>${r[1] ?? "-"}</b></td></tr>`
+  ).join("") + "</table>";
+}
+
+// =========================
+// 1) SERVICE AREA (cost_level 500 - 2000)
+// =========================
+const serviceClasses = [
+  { min: 500,  max: 800,  color: "rgb(255,245,240)", label: "500 – 800" },
+  { min: 800,  max: 1100, color: "rgb(252,190,165)", label: "800 – 1100" },
+  { min: 1100, max: 1400, color: "rgb(251,112,80)",  label: "1100 – 1400" },
+  { min: 1400, max: 1700, color: "rgb(211,32,32)",   label: "1400 – 1700" },
+  { min: 1700, max: 2000, color: "rgb(103,0,13)",    label: "1700 – 2000" }
+];
+
+function serviceColor(cost) {
+  const c = Number(cost);
+  const cls = serviceClasses.find(k => c >= k.min && c <= k.max);
+  return cls ? cls.color : "#cccccc";
+}
+
+let layerService = null;
+
+if (hasData("json_servicefromlayerSt_4", "Service area")) {
+  // Urutkan dari cost_level terbesar ke terkecil agar zona terdekat tampil di atas
+  const sorted = {
+    type: "FeatureCollection",
+    features: json_servicefromlayerSt_4.features.slice().sort((a, b) =>
+      Number(b.properties.cost_level) - Number(a.properties.cost_level)
+    )
+  };
+
+  layerService = L.geoJSON(sorted, {
+    pane: "paneService",
+    style: f => ({
+      color: "rgba(35,35,35,1)",
+      weight: 1,
+      opacity: 1,
+      fill: true,
+      fillColor: serviceColor(f.properties.cost_level),
+      fillOpacity: 0.65
+    }),
+    onEachFeature: (f, layer) => {
+      layer.bindPopup(popupTable([
+        ["ID", f.properties.id],
+        ["Jarak service area (m)", f.properties.cost_level]
+      ]));
+    }
+  }).addTo(map);
+}
+
+// Legenda service area
+document.getElementById("legend-service").innerHTML = serviceClasses.map(k =>
+  `<div class="legend-row"><span class="sw" style="background:${k.color}"></span>${k.label}</div>`
+).join("");
+
+// =========================
+// 2) BATAS WILAYAH KELURAHAN
+// =========================
+let layerAdmin = null;
+
+if (hasData("json_Administrasikelurahankotasurakarta_1", "Batas kelurahan")) {
+  layerAdmin = L.geoJSON(json_Administrasikelurahankotasurakarta_1, {
+    pane: "paneAdmin",
+    interactive: false,
+    style: () => ({
+      color: "#2b2b2b",
+      weight: 1.4,
+      opacity: 0.9,
+      dashArray: "4 3",
+      fill: false
+    }),
+    onEachFeature: (f, layer) => {
+      const nama = f.properties.NAMOBJ;
+      if (nama) {
+        layer.bindTooltip(nama, {
+          permanent: true,
+          direction: "center",
+          className: "kel-label"
+        });
+      }
+    }
+  }).addTo(map);
+}
+
+// Label kelurahan hanya muncul saat zoom cukup dekat
+function updateKelLabels() {
+  document.getElementById("map").classList.toggle("hide-kel-labels", map.getZoom() < 14);
+}
+map.on("zoomend", updateKelLabels);
+updateKelLabels();
+
+// =========================
+// 3) JARINGAN JALAN
+// =========================
+const roadStyle = {
+  "Jalan Arteri":   { color: "#ff0000", weight: 3.0 },
+  "Jalan Kolektor": { color: "#ff8000", weight: 2.5 },
+  "Jalan Lokal":    { color: "#e6c200", weight: 1.8 },
+  "Jalan Lain":     { color: "#828282", weight: 1.3 },
+  "Jalan Setapak":  { color: "#262626", weight: 1.0 }
+};
+
+let layerRoads = null;
+
+if (hasData("json_jalan_kota_surakarta_2", "Jaringan jalan")) {
+  layerRoads = L.geoJSON(json_jalan_kota_surakarta_2, {
+    pane: "paneRoads",
+    style: f => {
+      const s = roadStyle[f.properties.REMARK] || { color: "#828282", weight: 1.2 };
+      return { color: s.color, weight: s.weight, opacity: 1, lineCap: "round", lineJoin: "round" };
+    },
+    onEachFeature: (f, layer) => {
+      layer.bindPopup(popupTable([
+        ["Nama jalan", f.properties.NAMOBJ],
+        ["Klasifikasi", f.properties.REMARK]
+      ]));
+    }
+  }).addTo(map);
+}
+
+// =========================
+// 4) JALUR REL KERETA API
+// =========================
+let layerRail = null;
+
+if (hasData("json_jalur_rel_keretaapi_3", "Jalur rel kereta api")) {
+  layerRail = L.geoJSON(json_jalur_rel_keretaapi_3, {
+    pane: "paneRail",
+    style: () => ({ color: "#000000", weight: 2.5, opacity: 1, lineCap: "round", lineJoin: "round" }),
+    onEachFeature: (f, layer) => {
+      layer.bindPopup(popupTable([
+        ["Nama", f.properties.NAMOBJ],
+        ["Keterangan", f.properties.REMARK]
+      ]));
+    }
+  }).addTo(map);
+}
+
+// Peringatan jika file data belum ditemukan
+if (missingLayers.length) {
+  const warn = document.getElementById("data-warning");
+  warn.classList.remove("hidden");
+  warn.innerHTML = "⚠ Data belum termuat: <b>" + missingLayers.join(", ") +
+    "</b>.<br>Pastikan folder <b>data/</b> dari qgis2web berada di samping file HTML ini.";
+}
+
+// =========================
+// KONTROL LAYER
+// =========================
+function bindToggle(checkboxId, layer) {
+  const box = document.getElementById(checkboxId);
+  if (!layer) { box.disabled = true; box.checked = false; return; }
+  box.onchange = () => {
+    if (box.checked) layer.addTo(map); else map.removeLayer(layer);
+    updateKelLabels();
+  };
+}
+
+bindToggle("chk-service", layerService);
+bindToggle("chk-roads",   layerRoads);
+bindToggle("chk-rail",    layerRail);
+bindToggle("chk-admin",   layerAdmin);
+
+document.getElementById("layer-head").onclick = () => {
+  const body = document.getElementById("layer-body");
+  body.classList.toggle("collapsed");
+  document.getElementById("layer-arrow").textContent =
+    body.classList.contains("collapsed") ? "▸" : "▾";
+};
+
+if (window.innerWidth < 650) {
+  document.getElementById("layer-body").classList.add("collapsed");
+  document.getElementById("layer-arrow").textContent = "▸";
+}
+
+// =========================
+// DATA TITIK LOKASI
+// =========================
 const places = [];
 
 function add(name, category, lat, lng, detail = "") {
@@ -497,17 +654,8 @@ add("Hotel Graha Indah Baru","hotel",-7.5511,110.8180);
 add("Hotel Indah Jaya Solo","hotel",-7.5640,110.8172);
 add("Penginapan belum teridentifikasi","hotel",-7.5583,110.7876);
 
-const colors = {
-  wisata: "#e74c3c",
-  hotel: "#2878d0",
-  stasiun: "#159b68"
-};
-
-const icons = {
-  wisata: "🏛",
-  hotel: "🏨",
-  stasiun: "🚉"
-};
+const colors = { wisata: "#e74c3c", hotel: "#2878d0", stasiun: "#159b68" };
+const icons  = { wisata: "🏛", hotel: "🏨", stasiun: "🚉" };
 
 let markers = [];
 let routeLayer = null;
@@ -517,12 +665,11 @@ function showPlaces(filter = "all") {
   markers.forEach(marker => map.removeLayer(marker));
   markers = [];
 
-  places.filter(p =>
-    filter === "all" || p.category === filter
-  ).forEach(p => {
+  places.filter(p => filter === "all" || p.category === filter).forEach(p => {
     const marker = L.circleMarker([p.lat, p.lng], {
+      pane: "panePoi",
       radius: 8,
-      color: colors[p.category],
+      color: "#ffffff",
       fillColor: colors[p.category],
       fillOpacity: 0.95,
       weight: 2
@@ -575,9 +722,7 @@ places.forEach(p => {
 function searchPlace() {
   const keyword = document.getElementById("search").value.trim().toLowerCase();
 
-  const place = places.find(p =>
-    p.name.toLowerCase() === keyword
-  );
+  const place = places.find(p => p.name.toLowerCase() === keyword);
 
   if (!place) {
     alert("Lokasi tidak ditemukan. Coba gunakan nama lengkap tempat.");
@@ -607,10 +752,7 @@ document.getElementById("search").addEventListener("keydown", e => {
 
 document.querySelectorAll(".category").forEach(button => {
   button.onclick = () => {
-    document.querySelectorAll(".category").forEach(b =>
-      b.classList.remove("active")
-    );
-
+    document.querySelectorAll(".category").forEach(b => b.classList.remove("active"));
     button.classList.add("active");
     showPlaces(button.dataset.filter);
   };
@@ -619,7 +761,6 @@ document.querySelectorAll(".category").forEach(button => {
 document.getElementById("standard-button").onclick = () => {
   map.removeLayer(satellite);
   standard.addTo(map);
-
   document.getElementById("standard-button").classList.add("active");
   document.getElementById("satellite-button").classList.remove("active");
 };
@@ -627,7 +768,6 @@ document.getElementById("standard-button").onclick = () => {
 document.getElementById("satellite-button").onclick = () => {
   map.removeLayer(standard);
   satellite.addTo(map);
-
   document.getElementById("satellite-button").classList.add("active");
   document.getElementById("standard-button").classList.remove("active");
 };
@@ -640,10 +780,7 @@ document.getElementById("location-button").onclick = () => {
 
 map.on("locationfound", e => {
   if (userMarker) map.removeLayer(userMarker);
-
-  userMarker = L.marker(e.latlng).addTo(map)
-    .bindPopup("Lokasi Anda")
-    .openPopup();
+  userMarker = L.marker(e.latlng).addTo(map).bindPopup("Lokasi Anda").openPopup();
 });
 
 map.on("locationerror", () => {
@@ -665,7 +802,6 @@ document.getElementById("close-place").onclick = () => {
 document.getElementById("swap-button").onclick = () => {
   const origin = document.getElementById("origin");
   const destination = document.getElementById("destination");
-
   const temp = origin.value;
   origin.value = destination.value;
   destination.value = temp;
@@ -709,11 +845,8 @@ document.getElementById("route-button").onclick = async () => {
       if (routeLayer) map.removeLayer(routeLayer);
 
       routeLayer = L.geoJSON(currentRoutes[index].geometry, {
-        style: {
-          color: "#1a73e8",
-          weight: 6,
-          opacity: 0.85
-        }
+        pane: "panePoi",
+        style: { color: "#1a73e8", weight: 6, opacity: 0.85 }
       }).addTo(map);
 
       map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
@@ -745,7 +878,6 @@ console.log("Total lokasi:", places.length);
 console.log("Wisata:", places.filter(p => p.category === "wisata").length);
 console.log("Penginapan:", places.filter(p => p.category === "hotel").length);
 console.log("Stasiun:", places.filter(p => p.category === "stasiun").length);
-
 </script>
 </body>
 </html>
