@@ -301,6 +301,11 @@ html, body {
     </div>
 
     <div class="layer-group">
+      <label><input type="checkbox" id="chk-jangkauan" checked> Service area jalan (per stasiun)</label>
+      <div id="legend-jangkauan"></div>
+    </div>
+
+    <div class="layer-group">
       <label><input type="checkbox" id="chk-roads" checked> Jaringan jalan</label>
       <div class="legend-row"><span class="sw sw-line" style="border-color:#ff0000"></span>Jalan Arteri</div>
       <div class="legend-row"><span class="sw sw-line" style="border-color:#ff8000"></span>Jalan Kolektor</div>
@@ -364,6 +369,11 @@ html, body {
 <script src="data/jalur_rel_keretaapi_3.js"></script>
 <!-- Service area (cost_level 500-2000) -->
 <script src="data/servicefromlayerSt_4.js"></script>
+<!-- Service area menurut jaringan jalan (per stasiun) -->
+<script src="data/jangkauanstasiunpurwosari_11.js"></script>
+<script src="data/jangkauan_stasiunsolokota_12.js"></script>
+<script src="data/jangkauan_solojebres_13.js"></script>
+<script src="data/jangkauan_stasiunsolobalapan_14.js"></script>
 
 <script>
 // =========================
@@ -396,6 +406,7 @@ function makePane(name, z) {
 makePane("paneService", 410);   // service area (paling bawah)
 makePane("paneAdmin",   420);   // batas kelurahan
 makePane("paneRoads",   430);   // jaringan jalan
+makePane("paneJangkauan", 432); // service area menurut jalan (di atas jalan biasa)
 makePane("paneRail",    435);   // rel kereta api
 makePane("panePoi",     650);   // titik wisata/hotel/stasiun (paling atas)
 
@@ -550,6 +561,42 @@ if (hasData("json_jalur_rel_keretaapi_3", "Jalur rel kereta api")) {
   }).addTo(map);
 }
 
+// =========================
+// 5) SERVICE AREA MENURUT JARINGAN JALAN (per stasiun)
+// =========================
+const jangkauanDefs = [
+  { v: "json_jangkauan_stasiunsolobalapan_14", label: "Stasiun Solo Balapan", color: "rgb(225,89,137)" },
+  { v: "json_jangkauan_stasiunsolokota_12",    label: "Stasiun Solo Kota",    color: "rgb(125,139,143)" },
+  { v: "json_jangkauan_solojebres_13",         label: "Stasiun Solo Jebres",  color: "rgb(164,113,88)" },
+  { v: "json_jangkauanstasiunpurwosari_11",    label: "Stasiun Purwosari",    color: "rgb(114,155,111)" }
+];
+
+const layerJangkauan = L.layerGroup();
+let jangkauanLoaded = 0;
+
+jangkauanDefs.forEach(d => {
+  if (!hasData(d.v, "Jangkauan " + d.label)) return;
+  jangkauanLoaded++;
+  L.geoJSON(window[d.v], {
+    pane: "paneJangkauan",
+    style: () => ({ color: d.color, weight: 3.5, opacity: 1, lineCap: "round", lineJoin: "round" }),
+    onEachFeature: (f, layer) => {
+      layer.bindPopup(popupTable([
+        ["Stasiun", d.label],
+        ["Tipe", f.properties.type],
+        ["Titik awal", f.properties.start]
+      ]));
+    }
+  }).addTo(layerJangkauan);
+});
+
+if (jangkauanLoaded) layerJangkauan.addTo(map);
+
+// Legenda jangkauan jalan
+document.getElementById("legend-jangkauan").innerHTML = jangkauanDefs.map(d =>
+  `<div class="legend-row"><span class="sw sw-line" style="border-color:${d.color}"></span>${d.label}</div>`
+).join("");
+
 // Peringatan jika file data belum ditemukan
 if (missingLayers.length) {
   const warn = document.getElementById("data-warning");
@@ -572,6 +619,7 @@ function bindToggle(checkboxId, layer) {
 
 bindToggle("chk-service", layerService);
 bindToggle("chk-roads",   layerRoads);
+bindToggle("chk-jangkauan", jangkauanLoaded ? layerJangkauan : null);
 bindToggle("chk-rail",    layerRail);
 bindToggle("chk-admin",   layerAdmin);
 
